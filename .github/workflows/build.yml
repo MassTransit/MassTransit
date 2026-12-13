@@ -557,6 +557,9 @@ jobs:
 
   publish:
     name: Build and Publish NuGets
+    permissions:
+      id-token: write
+      contents: read
     timeout-minutes: 60
     runs-on: windows-latest
     if: (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop') && github.repository == 'MassTransit/MassTransit' && success()
@@ -583,8 +586,14 @@ jobs:
           dotnet build -c Release -p:Version=${{ needs.calc-version.outputs.version }}
           dotnet pack --no-build -c Release -p:PackageVersion=${{ needs.calc-version.outputs.version }} -o ./artifacts
 
+      # Get a short-lived NuGet API key
+      - name: NuGet login (OIDC → temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Publish NuGets
         working-directory: artifacts
         run: |
-          dotnet nuget push * -s https://api.nuget.org/v3/index.json -k ${{secrets.NUGET_API_KEY}} --skip-duplicate --no-symbols
-
+          dotnet nuget push * -s https://api.nuget.org/v3/index.json --api-key ${{steps.login.outputs.NUGET_API_KEY}} --skip-duplicate --no-symbols
