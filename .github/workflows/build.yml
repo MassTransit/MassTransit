@@ -1,6 +1,6 @@
 name: MassTransit
 env:
-  MASSTRANSIT_VERSION: 8.5.12
+  MASSTRANSIT_VERSION: 8.5.13
 on:
   push:
     paths:
