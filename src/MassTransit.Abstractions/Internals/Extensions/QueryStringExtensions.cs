@@ -1,4 +1,4 @@
-﻿namespace MassTransit.Internals
+namespace MassTransit.Internals
 {
     using System;
     using System.Collections.Generic;
@@ -20,7 +20,7 @@
                 .Split('&')
                 .Select(x =>
                 {
-                    var values = x.Split('=');
+                    var values = x.Split(new[] { '=' }, 2);
                     if (values.Length == 2)
                     {
                         return new
@@ -122,7 +122,7 @@
             if (string.IsNullOrWhiteSpace(query))
                 yield break;
 
-            foreach (var element in query!.Split('&').Select(x => x.Split('='))
+            foreach (var element in query!.Split('&').Select(x => x.Split(new[] { '=' }, 2))
                          .Select(x => (x.First().ToLowerInvariant(), x.Skip(1).FirstOrDefault())))
                 yield return element;
         }
